@@ -29,6 +29,9 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+if 'prediction_history' not in st.session_state:
+    st.session_state.prediction_history = []
+
 @st.cache_data
 def generate_synthetic_data(n_samples=1500):
     np.random.seed(42)
@@ -255,6 +258,20 @@ def main():
         probability = best_model.predict_proba(input_scaled)[0]
         
         confidence = probability[1] * 100 if prediction == 1 else probability[0] * 100
+        
+        prediction_record = {
+            'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            'age': age,
+            'gender': gender,
+            'time_in_hospital': time_in_hospital,
+            'num_medications': num_medications,
+            'number_emergency_visits': number_emergency_visits,
+            'has_diabetes': has_diabetes,
+            'prediction': 'High Risk' if prediction == 1 else 'Low Risk',
+            'confidence': f"{confidence:.1f}%",
+            'probability_readmission': f"{probability[1]*100:.1f}%"
+        }
+        st.session_state.prediction_history.append(prediction_record)
         
         st.sidebar.markdown("---")
         st.sidebar.subheader("📊 Prediction Results")
@@ -583,6 +600,56 @@ def main():
         st.plotly_chart(fig, use_container_width=True)
         
         st.markdown("---")
+        st.subheader("🔬 Feature Explainability & Impact Analysis")
+        
+        st.markdown("""
+        This section provides detailed insights into how each feature influences readmission predictions.
+        Understanding these patterns helps clinicians make informed decisions about patient care.
+        """)
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.markdown("### 📊 Feature Impact Categories")
+            top_features = importance_df.head(5)
+            
+            st.markdown("**High Impact Features (>10% importance):**")
+            for idx, row in top_features.iterrows():
+                if row['Importance'] > 0.1:
+                    feature_name = feature_display_map.get(row['Feature'], row['Feature'])
+                    st.markdown(f"- **{feature_name}**: {row['Importance']:.1%} importance")
+            
+            st.markdown("\n**Interpretation:**")
+            st.markdown("""
+            - Features with >10% importance are primary drivers of readmission risk
+            - Previous readmission history typically shows the strongest predictive power
+            - Medication count and hospital stay duration are modifiable risk factors
+            - Clinical teams should prioritize interventions targeting high-impact features
+            """)
+        
+        with col2:
+            st.markdown("### 🎯 Feature Correlation with Readmission")
+            
+            numeric_features = ['age', 'time_in_hospital', 'num_medications', 
+                               'number_emergency_visits', 'has_diabetes']
+            
+            correlations = []
+            for feat in numeric_features:
+                if feat in df.columns:
+                    corr = df[feat].corr(df['readmitted_within_30_days'])
+                    correlations.append({'Feature': feat, 'Correlation': corr})
+            
+            corr_df = pd.DataFrame(correlations).sort_values('Correlation', ascending=False)
+            corr_df['Feature_Display'] = corr_df['Feature'].map(feature_display_map)
+            
+            fig_corr = px.bar(corr_df, x='Correlation', y='Feature_Display',
+                            orientation='h',
+                            title="Feature Correlation with Readmission",
+                            color='Correlation',
+                            color_continuous_scale='RdYlGn_r')
+            st.plotly_chart(fig_corr, use_container_width=True)
+        
+        st.markdown("---")
         st.subheader("📊 Training Data Split Information")
         
         col1, col2, col3, col4 = st.columns(4)
@@ -655,6 +722,44 @@ def main():
                                    for pred, prob in zip(sample_predictions, sample_probabilities)]
         
         st.dataframe(display_df, use_container_width=True)
+        
+        st.markdown("---")
+        st.subheader("📥 Export Prediction History")
+        
+        if len(st.session_state.prediction_history) > 0:
+            history_df = pd.DataFrame(st.session_state.prediction_history)
+            st.dataframe(history_df, use_container_width=True)
+            
+            csv_history = history_df.to_csv(index=False).encode('utf-8')
+            st.download_button(
+                label="📥 Download Prediction History (CSV)",
+                data=csv_history,
+                file_name=f"prediction_history_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
+                mime="text/csv",
+                use_container_width=True
+            )
+        else:
+            st.info("No predictions made yet. Use the sidebar form to make predictions and they will appear here for export.")
+        
+        st.markdown("---")
+        st.subheader("📥 Export Full Patient Dataset with Predictions")
+        
+        full_predictions = models['Random Forest'].predict(scaler.transform(df_processed[feature_columns]))
+        full_probabilities = models['Random Forest'].predict_proba(scaler.transform(df_processed[feature_columns]))[:, 1]
+        
+        export_df = df.copy()
+        export_df['model_prediction'] = ['High Risk' if p == 1 else 'Low Risk' for p in full_predictions]
+        export_df['readmission_probability'] = full_probabilities
+        export_df['confidence_score'] = [prob*100 if pred == 1 else (1-prob)*100 for pred, prob in zip(full_predictions, full_probabilities)]
+        
+        csv_full = export_df.to_csv(index=False).encode('utf-8')
+        st.download_button(
+            label="📥 Download Full Dataset with Predictions (CSV)",
+            data=csv_full,
+            file_name=f"patient_predictions_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
     
     with tab5:
         st.header("Business Insights & Recommendations")
