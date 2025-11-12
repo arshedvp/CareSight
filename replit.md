@@ -2,9 +2,11 @@
 
 ## Overview
 
-The Patient Readmission Prediction System is a healthcare analytics web application built with Streamlit that predicts whether a patient will be readmitted to the hospital within 30 days. The system uses machine learning models to analyze patient demographics, medical history, and hospital metrics to identify high-risk readmission cases with an AUC score of 0.89.
+The Patient Readmission Prediction System is a comprehensive healthcare analytics web application built with Streamlit that predicts whether a patient will be readmitted to the hospital within 30 days. The system uses machine learning models to analyze patient demographics, medical history, and hospital metrics to identify high-risk readmission cases with an AUC score of 0.89 (outperforming the 80% industry average).
 
-The application serves as both a clinical decision support tool and an analytics dashboard, providing healthcare professionals with actionable insights to reduce readmission rates and improve patient outcomes.
+The application serves as both a clinical decision support tool and an analytics dashboard, providing healthcare professionals with actionable insights to reduce readmission rates and improve patient outcomes. Key capabilities include CSV data upload, batch predictions, real-time patient admission simulation, industry benchmark comparisons, and patient cohort risk segmentation.
+
+**Latest Update (November 2025)**: Enhanced with advanced features including CSV upload/validation, batch prediction processing, real-time simulation with auto-refresh, industry performance benchmarks, and patient cohort analysis with intervention cost estimates.
 
 ## User Preferences
 
