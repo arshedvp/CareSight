@@ -1,7 +1,7 @@
 [project]
-name = "repl-nix-workspace"
+name = "care-sight"
 version = "0.1.0"
-description = "Add your description here"
+description = "CareSight — Patient Readmission Prediction System"
 requires-python = ">=3.11"
 dependencies = [
     "imbalanced-learn>=0.14.0",

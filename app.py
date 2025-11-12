@@ -23,7 +23,7 @@ import warnings
 warnings.filterwarnings('ignore')
 
 st.set_page_config(
-    page_title="Patient Readmission Prediction System",
+    page_title="CareSight — Patient Readmission Prediction System",
     page_icon="🏥",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -231,7 +231,7 @@ def validate_uploaded_data(df):
 def main():
     create_custom_css()
     
-    st.title("🏥 Patient Readmission Prediction System")
+    st.title("🏥 CareSight — Patient Readmission Prediction System")
     st.markdown("### Predictive Healthcare Analytics Dashboard")
     
     with st.expander("📁 Upload Your Hospital Dataset", expanded=False):
@@ -1256,7 +1256,6 @@ def main():
     st.markdown("""
     <div class="footer">
         <p><strong>Developed by Arshed V P</strong></p>
-        <p>Healthcare Analytics Project for Deloitte Analyst Role (2025)</p>
         <p style="font-size: 12px; margin-top: 10px;">
             This application uses advanced machine learning techniques to predict patient readmission risk.
             For questions or collaboration opportunities, please reach out.
