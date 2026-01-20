@@ -49,7 +49,7 @@ Backend: Python 3.13
 
 Machine Learning: scikit-learn, XGBoost, pandas, NumPy
 
-Visualization: Matplotlib, Plotly, Seaborn
+Visualization: Plotly
 
 🧪 Model Workflow
 
