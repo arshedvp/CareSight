@@ -47,7 +47,7 @@ Frontend: Streamlit (interactive visualization and UI)
 
 Backend: Python 3.13
 
-Machine Learning: scikit-learn, XGBoost, pandas, NumPy
+Machine Learning: Pandas
 
 Visualization: Plotly
 
